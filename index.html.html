@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vision Vibe Nation: accessible navigation menu</title>
+<meta name="claude:search" content="A prototype of an accessible website navigation menu for Vision Vibe Nation. It has a Learn dropdown that works with keyboard and screen readers, visible focus outlines, high-contrast text and a skip link. Also known as an accessible navbar or disclosure menu demo.">
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1a1a1a;
+  --muted: #444444;
+  --nav-bg: #f1f3f6;
+  --line: #5c6370;
+  --focus: #0b57d0;
+  --sel-bg: #dce8fb;
+  --hover-bg: #e4e8ee;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161a; --fg: #f2f4f7; --muted: #c4c9d2; --nav-bg: #1e2228;
+    --line: #9aa3b2; --focus: #8ab4ff; --sel-bg: #263650; --hover-bg: #2b313a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14161a; --fg: #f2f4f7; --muted: #c4c9d2; --nav-bg: #1e2228;
+  --line: #9aa3b2; --focus: #8ab4ff; --sel-bg: #263650; --hover-bg: #2b313a;
+}
+html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+* , *::before, *::after { box-sizing: inherit; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100%;
+  background: var(--bg); color: var(--fg);
+  font-family: "Wix Madefor Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 1rem; line-height: 1.6;
+}
+.skip {
+  position: absolute; left: 0.5rem; top: -4rem;
+  background: var(--fg); color: var(--bg);
+  padding: 0.75rem 1rem; z-index: 20; font-weight: 700;
+}
+.skip:focus { top: 0.5rem; }
+header { background: #1B2A4A; color: #ffffff; border-bottom: 4px solid #E9B949; }
+.brand { margin: 0; padding: 1rem 1rem 0; font-size: 1.25rem; font-weight: 700; }
+nav ul { list-style: none; margin: 0; padding: 0.5rem 1rem 1rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; }
+nav li { position: relative; }
+nav a, nav button {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  min-height: 2.75rem; min-width: 2.75rem; padding: 0.5rem 1rem;
+  font: inherit; font-size: 1.125rem; color: #ffffff;
+  background: transparent; border: 2px solid transparent; border-radius: 0.25rem;
+  text-decoration: none; cursor: pointer;
+}
+nav a:hover, nav button:hover { background: rgba(255,255,255,0.16); text-decoration: underline; }
+/* Decision 1: visible keyboard focus on every item */
+nav a:focus-visible, nav button:focus-visible {
+  outline: 3px solid #E9B949; outline-offset: 2px;
+}
+.sub a:focus-visible { outline-color: #1B2A4A; }
+.skip:focus-visible, main h1:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Current page is shown with an underline and weight, not color alone */
+nav a[aria-current="page"] { background: rgba(233,185,73,0.2); font-weight: 700; text-decoration: underline; text-decoration-color: #E9B949; text-decoration-thickness: 3px; text-underline-offset: 0.3em; }
+.sub a[aria-current="page"] { background: #EAEDF2; text-decoration-color: #1B2A4A; }
+.chev { width: 1rem; height: 0.7rem; fill: currentColor; transition: transform 0.15s; }
+button[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.sub {
+  list-style: none; margin: 0.25rem 0 0; padding: 0.5rem;
+  background: #ffffff; border: 2px solid #361a0c; border-radius: 0;
+  position: absolute; left: 0; top: 100%; z-index: 10; min-width: 15rem;
+  display: block;
+}
+.sub li { display: block; }
+.sub a { display: flex; width: 100%; color: #43311f; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.sub a:hover { background: #EAEDF2; }
+main { max-width: 42rem; padding: 2rem 1rem 3rem; margin: 0 auto 0 0; }
+main h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 1rem; }
+main p { max-width: 65ch; color: var(--muted); }
+footer { padding: 1rem; border-top: 1px solid var(--line); font-size: 0.9375rem; color: var(--muted); }
+@media (max-width: 40em) {
+  .sub { position: static; margin: 0 0 0.25rem 1rem; }
+  nav ul { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header>
+  <p class="brand">Vision Vibe Nation</p>
+  <!-- Decision 2/3: one named nav landmark; real links and ONE Learn button -->
+  <nav aria-label="Main">
+    <ul id="menu">
+      <li><a href="#home" aria-current="page">Home</a></li>
+      <li><a href="#start-here">Start Here</a></li>
+      <li><a href="#about">About</a></li>
+      <li>
+        <button type="button" id="learn-btn" aria-expanded="false" aria-controls="learn-menu">
+          Learn
+          <svg class="chev" viewBox="0 0 16 11" aria-hidden="true" focusable="false"><path d="M8 10.5L16 1.86 14.74.5 8 7.78 1.26.5 0 1.86z"/></svg>
+        </button>
+        <ul class="sub" id="learn-menu" hidden>
+          <li><a href="#e-book">eBooks</a></li>
+          <li><a href="#events">Workshops (coming soon)</a></li>
+          <li><a href="#online-course">Online Course</a></li>
+          <li><a href="#blank">Upcoming Events</a></li>
+        </ul>
+      </li>
+      <li><a href="#shop">Shop</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#clara">Clara</a></li>
+      <li><a href="#workbook">Free</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <h1 id="page-title" tabindex="-1">Home</h1>
+  <p>This is a working prototype of the Vision Vibe Nation navigation menu, rebuilt for keyboard, low-vision and screen reader users. Try it: press Tab to move through the menu, press Enter or Space on Learn to open it, use the arrow keys to move inside it, and press Escape to close it.</p>
+  <p>Choosing a link here only changes this page’s heading, so you can check that the current page is announced and shown.</p>
+</main>
+
+<footer>Prototype for DIG 3175. Menu labels and link targets copied from visionvibenation.com. Colors (navy #1B2A4A, gold #E9B949, white dropdown) taken from the original site.</footer>
+
+<script>
+(function () {
+  var pages = {
+    'home': 'Home', 'start-here': 'Start Here', 'about': 'About',
+    'e-book': 'eBooks', 'events': 'Workshops (coming soon)',
+    'online-course': 'Online Course', 'blank': 'Upcoming Events',
+    'shop': 'Shop', 'contact': 'Contact', 'clara': 'Clara', 'workbook': 'Free'
+  };
+  var btn = document.getElementById('learn-btn');
+  var menu = document.getElementById('learn-menu');
+  var title = document.getElementById('page-title');
+  var main = document.getElementById('main');
+  var wrap = btn.parentNode;
+  var links = Array.prototype.slice.call(menu.querySelectorAll('a'));
+
+  function setOpen(open) {
+    btn.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+  }
+  function isOpen() { return btn.getAttribute('aria-expanded') === 'true'; }
+
+  btn.addEventListener('click', function () { setOpen(!isOpen()); });
+
+  btn.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault(); setOpen(true); links[0].focus();
+    } else if (e.key === 'Escape' && isOpen()) {
+      setOpen(false);
+    }
+  });
+
+  menu.addEventListener('keydown', function (e) {
+    var i = links.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); setOpen(false); btn.focus(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); links[(i + 1) % links.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); links[(i - 1 + links.length) % links.length].focus(); }
+    else if (e.key === 'Home') { e.preventDefault(); links[0].focus(); }
+    else if (e.key === 'End') { e.preventDefault(); links[links.length - 1].focus(); }
+  });
+
+  // Close when focus or a click leaves the Learn item
+  wrap.addEventListener('focusout', function (e) {
+    if (e.relatedTarget && !wrap.contains(e.relatedTarget)) setOpen(false);
+  });
+  document.addEventListener('click', function (e) {
+    if (!wrap.contains(e.target)) setOpen(false);
+  });
+
+  document.querySelector('.skip').addEventListener('click', function (e) {
+    e.preventDefault(); main.focus();
+  });
+
+  function route(moveFocus) {
+    var key = (location.hash || '#home').slice(1);
+    if (key === 'main' || !pages[key]) return;
+    document.querySelectorAll('nav a').forEach(function (a) {
+      if (a.getAttribute('href') === '#' + key) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    title.textContent = pages[key];
+    document.title = pages[key] + ' | Vision Vibe Nation navigation prototype';
+    setOpen(false);
+    if (moveFocus) title.focus();
+  }
+  window.addEventListener('hashchange', function () { route(true); });
+  route(false);
+})();
+</script>
+</body>
+</html>
